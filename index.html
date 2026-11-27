@@ -709,26 +709,52 @@
         justify-content: center;
         margin-top: 10px;
       }
-      /* 偽全屏時，同一條 bar 固定喺右上角浮起，掣保持可見可撳，用嚟退出 */
-      .ep-view .player-fs-bar.pseudo-fs-bar {
+      /* 全屏時（偽全屏／原生全屏），同一條 bar 固定喺右上角浮起，掣用嚟退出。
+         退出掣刻意收細調暗：細字半透明深色小藥丸，安靜浮喺角落唔搶眼；
+         靜止 2.5 秒後由 JS 加 .fs-faded 再淡到 0.15，撳播放器任意位會喚返醒。 */
+      .ep-view .player-fs-bar.pseudo-fs-bar,
+      .ep-view .player-fs-bar.native-fs-bar {
         position: fixed !important;
-        top: calc(env(safe-area-inset-top, 0px) + 12px) !important;
-        right: 12px !important;
+        top: calc(env(safe-area-inset-top, 0px) + 10px) !important;
+        right: 10px !important;
         left: auto !important;
         bottom: auto !important;
         z-index: 10001 !important;
         margin: 0 !important;
         justify-content: flex-end !important;
       }
-      .ep-view .player-fs-bar.pseudo-fs-bar .fullscreen-btn {
-        background: rgba(255, 255, 255, 0.97) !important;
-        color: #0b3a5e !important;
-        border-color: #57c8f5 !important;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5) !important;
-        min-width: 138px !important;
-        min-height: 46px !important;
-        padding: 9px 18px !important;
-        font-size: 15px !important;
+      .ep-view .player-fs-bar.pseudo-fs-bar .fullscreen-btn,
+      .ep-view .player-fs-bar.native-fs-bar .fullscreen-btn {
+        background: rgba(15, 15, 18, 0.38) !important;
+        -webkit-backdrop-filter: blur(6px);
+        backdrop-filter: blur(6px);
+        color: rgba(255, 255, 255, 0.85) !important;
+        border: 1px solid rgba(255, 255, 255, 0.14) !important;
+        box-shadow: none !important;
+        min-width: 0 !important;
+        min-height: 36px !important;
+        padding: 7px 13px !important;
+        font-size: 12.5px !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.02em;
+        opacity: 0.55;
+        transition: opacity 0.4s ease;
+      }
+      .ep-view .player-fs-bar.pseudo-fs-bar .fullscreen-btn:hover,
+      .ep-view .player-fs-bar.native-fs-bar .fullscreen-btn:hover,
+      .ep-view .player-fs-bar.pseudo-fs-bar .fullscreen-btn:focus-visible,
+      .ep-view .player-fs-bar.native-fs-bar .fullscreen-btn:focus-visible {
+        opacity: 0.95;
+        outline: 2px solid rgba(255, 255, 255, 0.55) !important;
+        outline-offset: 2px;
+      }
+      /* 自動淡出：全屏靜止一段時間後，退出掣淡到幾乎唔覺眼 */
+      .ep-view .player-fs-bar.fs-faded .fullscreen-btn {
+        opacity: 0.15 !important;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .ep-view .player-fs-bar.pseudo-fs-bar .fullscreen-btn,
+        .ep-view .player-fs-bar.native-fs-bar .fullscreen-btn { transition: none; }
       }
       .ep-view .fullscreen-btn {
         font-family: "Nunito", "PingFang TC", "PingFang HK", "Microsoft JhengHei", sans-serif;
@@ -2801,29 +2827,82 @@
         }
         function setButtonState(btn, isFs) {
           if (!btn) return;
-          btn.textContent = isFs ? "✕ 退出全屏" : "⛶ 全屏播放";
+          btn.textContent = isFs ? "✕ 退出" : "⛶ 全屏播放";
           btn.setAttribute("aria-label", isFs ? "退出全屏" : "全屏播放");
           if (isFs) btn.classList.add("is-fs-active"); else btn.classList.remove("is-fs-active");
         }
         function isNativeFullscreenActive() {
           return !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
         }
+        /* ---------- 退出掣自動淡出：全屏靜止 2.5 秒淡到 0.15，撳播放器喚醒 ---------- */
+        var fsFadeTimer = null;
+        var FS_FADE_DELAY = 2500;
+        function anyFullscreenActive() {
+          if (document.querySelector(".bili-wrap.pseudo-fullscreen")) return true;
+          return isNativeFullscreenActive();
+        }
+        function floatingFsBars() {
+          return document.querySelectorAll(".player-fs-bar.pseudo-fs-bar, .player-fs-bar.native-fs-bar");
+        }
+        function clearFsFadeTimer() {
+          if (fsFadeTimer !== null) { try { clearTimeout(fsFadeTimer); } catch (e) {} fsFadeTimer = null; }
+        }
+        function scheduleFsFade() {
+          clearFsFadeTimer();
+          if (!anyFullscreenActive()) return;
+          fsFadeTimer = setTimeout(function () {
+            fsFadeTimer = null;
+            if (!anyFullscreenActive()) return;
+            var bars = floatingFsBars();
+            for (var i = 0; i < bars.length; i++) bars[i].classList.add("fs-faded");
+          }, FS_FADE_DELAY);
+        }
+        function wakeFsExitControl() {
+          var bars = floatingFsBars();
+          for (var i = 0; i < bars.length; i++) bars[i].classList.remove("fs-faded");
+          scheduleFsFade();
+        }
+        function stopFsFade() {
+          clearFsFadeTimer();
+          var bars = document.querySelectorAll(".player-fs-bar.fs-faded");
+          for (var i = 0; i < bars.length; i++) bars[i].classList.remove("fs-faded");
+        }
+        window.__wakeFsExitControl = wakeFsExitControl;
+        window.__scheduleFsFade = scheduleFsFade;
         function syncFullscreenButtons() {
           var btns = document.querySelectorAll("[data-fullscreen-btn]");
           var nativeEl = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement;
+          var anyActive = false;
           for (var i = 0; i < btns.length; i++) {
             var b = btns[i];
             var cont = findPlayerContainer(b);
             var active = false;
+            var nativeActive = false;
             if (cont) {
               if (cont.classList.contains("pseudo-fullscreen")) active = true;
-              else if (nativeEl && (nativeEl === cont)) active = true;
+              else if (nativeEl && (nativeEl === cont)) { active = true; nativeActive = true; }
               else if (nativeEl && cont.querySelector) {
                 var ifr0 = cont.querySelector("iframe");
-                if (ifr0 && nativeEl === ifr0) active = true;
+                if (ifr0 && nativeEl === ifr0) { active = true; nativeActive = true; }
               }
             }
+            if (active) anyActive = true;
             setButtonState(b, active);
+            var bar = b.parentNode;
+            if (bar && bar.classList && bar.classList.contains("player-fs-bar")) {
+              if (nativeActive) bar.classList.add("native-fs-bar");
+              else if (!cont || !cont.classList.contains("pseudo-fullscreen")) bar.classList.remove("native-fs-bar");
+              if (!active) bar.classList.remove("fs-faded");
+            }
+          }
+          if (anyActive) {
+            // 已淡出就保持淡出（唔好因為 sync 閃返出嚟）；未淡出就重新計時
+            var faded = document.querySelector(".player-fs-bar.fs-faded");
+            if (!faded && fsFadeTimer === null) scheduleFsFade();
+          } else {
+            stopFsFade();
+            var nbars = document.querySelectorAll(".player-fs-bar.native-fs-bar");
+            for (var n = 0; n < nbars.length; n++) nbars[n].classList.remove("native-fs-bar");
           }
         }
         function enterPseudoFullscreen(container) {
@@ -2832,11 +2911,12 @@
           container.classList.add("pseudo-fullscreen");
           try { document.body.classList.add("pseudo-fs-open"); } catch (e) {}
           var bar = getBarForContainer(container);
-          if (bar) bar.classList.add("pseudo-fs-bar");
+          if (bar) { bar.classList.add("pseudo-fs-bar"); bar.classList.remove("fs-faded"); }
           var btn = getButtonForContainer(container);
           setButtonState(btn, true);
           // Keep button focusable / visible above player
           syncFullscreenButtons();
+          wakeFsExitControl();
         }
         function exitPseudoFullscreen(container) {
           var target = container;
@@ -2846,13 +2926,14 @@
           if (!target) {
             try { document.body.classList.remove("pseudo-fs-open"); } catch (e) {}
             var bars = document.querySelectorAll(".player-fs-bar.pseudo-fs-bar");
-            for (var k = 0; k < bars.length; k++) bars[k].classList.remove("pseudo-fs-bar");
+            for (var k = 0; k < bars.length; k++) { bars[k].classList.remove("pseudo-fs-bar"); bars[k].classList.remove("fs-faded"); bars[k].classList.remove("native-fs-bar"); }
+            stopFsFade();
             syncFullscreenButtons();
             return;
           }
           var bar2 = getBarForContainer(target);
           target.classList.remove("pseudo-fullscreen");
-          if (bar2) bar2.classList.remove("pseudo-fs-bar");
+          if (bar2) { bar2.classList.remove("pseudo-fs-bar"); bar2.classList.remove("fs-faded"); }
           // If no other pseudo remains, unlock scroll
           if (!document.querySelector(".bili-wrap.pseudo-fullscreen")) {
             try { document.body.classList.remove("pseudo-fs-open"); } catch (e2) {}
@@ -3145,6 +3226,47 @@
             if (anyWrap2) enterPseudoFullscreen(anyWrap2);
           }
         }, true);
+        // 退出掣喚醒：全屏期間撳／掂播放器容器（唔係退出掣本身）→ 退出掣返到 0.55 並重新計時淡出。
+        // 用 capture 監聽但唔 preventDefault／唔 stopPropagation，完全唔干擾播放器本身操作。
+        function onFsContainerTap(e) {
+          if (!anyFullscreenActive()) return;
+          var t = e.target;
+          // 撳中退出掣本身：交返畀退出邏輯即時退出，唔喺度處理
+          var n = t;
+          while (n && n !== document) {
+            if (n.getAttribute && n.hasAttribute && n.hasAttribute("data-fullscreen-btn")) return;
+            if (n.classList && n.classList.contains("fullscreen-btn")) return;
+            if (n.classList && n.classList.contains("player-fs-bar")) return;
+            n = n.parentNode;
+          }
+          var inWrap = false;
+          var m = t;
+          while (m && m !== document) {
+            if (m.classList && m.classList.contains("bili-wrap")) { inWrap = true; break; }
+            m = m.parentNode;
+          }
+          // 偽全屏時播放器鋪滿成個畫面，畫面上任何非掣位置都當係撳播放器
+          var inPseudo = !!document.querySelector(".bili-wrap.pseudo-fullscreen");
+          if (inWrap || inPseudo) wakeFsExitControl();
+        }
+        document.addEventListener("pointerdown", onFsContainerTap, true);
+        document.addEventListener("touchstart", onFsContainerTap, true);
+        document.addEventListener("click", onFsContainerTap, true);
+        // 跨源 iframe 內部撳擊唔會冒泡到父頁，但會令父頁 window blur／焦點入 iframe：
+        // 全屏期間出現呢個情況，同樣喚醒退出掣（真機 iPad 撳片中間嘅情況）
+        window.addEventListener("blur", function () {
+          if (!anyFullscreenActive()) return;
+          setTimeout(function () {
+            var ae = document.activeElement;
+            if (ae && ae.tagName === "IFRAME") {
+              var w = ae.parentNode;
+              while (w && w !== document) {
+                if (w.classList && w.classList.contains("bili-wrap")) { wakeFsExitControl(); return; }
+                w = w.parentNode;
+              }
+            }
+          }, 0);
+        });
         // 原生全屏狀態同步：用系統手勢／Esc 退出時，掣文字自動還原
         document.addEventListener("fullscreenchange", syncFullscreenButtons);
         document.addEventListener("webkitfullscreenchange", syncFullscreenButtons);

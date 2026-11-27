@@ -637,8 +637,8 @@
         .wrap { max-width: 1100px; padding: 28px 24px 56px; }
       }
 
-      .ep-view /* ---------- B 站連結版：嵌入播放器 + 上一集／下一集 ---------- */
-      .bili-wrap {
+      .ep-view /* ---------- B 站／YouTube 連結版：嵌入播放器 + 上一集／下一集 ---------- */
+      .bili-wrap, .yt-wrap {
         position: relative;
         aspect-ratio: 16 / 9;
         border-radius: 18px;
@@ -646,7 +646,8 @@
         background: #000;
       }
       /* 官方格式嵌入：入頁即載 iframe（直接實 src、唔用延遲載入），離頁移除停播 */
-      .ep-view .bili-wrap iframe {
+      .ep-view .bili-wrap iframe,
+      .ep-view .yt-wrap iframe {
         position: absolute;
         inset: 0;
         width: 100%;
@@ -656,9 +657,11 @@
       }
       /* ---------- iPad 全屏修復：由本站按鈕對播放器容器請求全屏 ----------
          iPad Safari 對跨源 iframe 自帶全屏掣支援唔穩定，會變浮窗／畫中畫；
-         改由本站頁面對 .bili-wrap 容器呼叫 requestFullscreen，進入真全屏。 */
+         改由本站頁面對 .bili-wrap／.yt-wrap 容器呼叫 requestFullscreen，進入真全屏。 */
       .ep-view .bili-wrap:fullscreen,
-      .ep-view .bili-wrap:-webkit-full-screen {
+      .ep-view .bili-wrap:-webkit-full-screen,
+      .ep-view .yt-wrap:fullscreen,
+      .ep-view .yt-wrap:-webkit-full-screen {
         width: 100%;
         height: 100%;
         max-width: none;
@@ -667,7 +670,9 @@
         background: var(--e-bg);
       }
       .ep-view .bili-wrap:fullscreen iframe,
-      .ep-view .bili-wrap:-webkit-full-screen iframe {
+      .ep-view .bili-wrap:-webkit-full-screen iframe,
+      .ep-view .yt-wrap:fullscreen iframe,
+      .ep-view .yt-wrap:-webkit-full-screen iframe {
         position: absolute;
         inset: 0;
         width: 100%;
@@ -787,10 +792,10 @@
             <span class="badge">✅ 已推出</span>
             <span class="play">▶ 撳入去揀集數</span>
           </a>
-          <a class="resource-card live" href="#paw" data-nav="paw" aria-label="汪汪隊 PAW Patrol，英文版，正劇長篇 7 集加出發去救援短片 22 集加音樂派對 28 首，B 站連結版，撳入去揀系列">
+          <a class="resource-card live" href="#paw" data-nav="paw" aria-label="汪汪隊 PAW Patrol，英文版，遊戲任務篇 11 集加出發去救援短片 22 集加音樂派對 28 首加灰灰的維修站 28 集加 YouTube 官方全集 6 集，共 95 集，撳入去揀系列">
             <span class="resource-emoji" aria-hidden="true">🐾</span>
             <span class="resource-name">汪汪隊 PAW Patrol</span>
-            <span class="resource-desc">英文版 · 正劇長篇 7 集＋出發去救援短片 22 集＋音樂派對 28 首 · B 站連結版</span>
+            <span class="resource-desc">英文版 · 五個系列共 95 集 · 遊戲任務篇 11 集＋出發去救援 22 集＋音樂派對 28 首＋維修站 28 集＋YouTube 全集 6 集</span>
             <span class="badge">✅ 已推出</span>
             <span class="play">▶ 撳入去揀系列</span>
           </a>
@@ -892,11 +897,11 @@
 
       <main>
         <div class="season-grid">
-          <a class="season-card live" href="#pawtv" data-nav="pawtv" aria-label="正劇長篇，全長故事，共 7 集，已推出，撳入去揀集數">
-            <span class="season-num" aria-hidden="true">📺</span>
-            <span class="season-name">正劇長篇</span>
-            <span class="season-en">PAW Patrol Episodes</span>
-            <span class="season-meta">全長故事 · 共 7 集 · B 站連結版</span>
+          <a class="season-card live" href="#pawtv" data-nav="pawtv" aria-label="遊戲任務篇，遊戲任務錄影，共 11 集，已推出，撳入去揀集數">
+            <span class="season-num" aria-hidden="true">🎮</span>
+            <span class="season-name">遊戲任務篇</span>
+            <span class="season-en">Game Missions</span>
+            <span class="season-meta">遊戲任務 · 共 11 集 · B 站連結版</span>
             <span class="badge">✅ 已推出</span>
             <span class="play">▶ 撳入去揀集數</span>
           </a>
@@ -915,6 +920,22 @@
             <span class="season-meta">英文兒歌 · 共 28 首 · B 站連結版</span>
             <span class="badge">✅ 已推出</span>
             <span class="play">▶ 撳入去揀歌</span>
+          </a>
+          <a class="season-card live" href="#pawgarage" data-nav="pawgarage" aria-label="灰灰的維修站，官方短片，共 28 集，已推出，撳入去揀集數">
+            <span class="season-num" aria-hidden="true">🔧</span>
+            <span class="season-name">灰灰的維修站</span>
+            <span class="season-en">Rocky's Garage</span>
+            <span class="season-meta">官方短片 · 共 28 集 · B 站連結版</span>
+            <span class="badge">✅ 已推出</span>
+            <span class="play">▶ 撳入去揀集數</span>
+          </a>
+          <a class="season-card live" href="#pawyt" data-nav="pawyt" aria-label="YouTube 官方全集，官方全集，共 6 集，已推出，撳入去揀集數">
+            <span class="season-num" aria-hidden="true">▶️</span>
+            <span class="season-name">YouTube 官方全集</span>
+            <span class="season-en">YouTube Official</span>
+            <span class="season-meta">官方全集 · 共 6 集 · YouTube 連結版</span>
+            <span class="badge">✅ 已推出</span>
+            <span class="play">▶ 撳入去揀集數</span>
           </a>
         </div>
       </main>
@@ -2160,12 +2181,14 @@
     </script>
 
     <script>
-      /* ---------- 汪汪隊 PAW Patrol（英文版）B 站連結版 ----------
-         片源逐條經 B 站公開 API 核實 aid/cid（英文原聲）：
-         正劇長篇 7 集（#pawtv01–#pawtv07）、出發去救援官方短片 22 集（#pawr01–#pawr22）、
-         天天的音樂派對官方音樂短片 28 首（#pawm01–#pawm28）；
+      /* ---------- 汪汪隊 PAW Patrol（英文版）B 站＋YouTube 連結版 ----------
+         片源逐條核實（英文原聲）：
+         遊戲任務篇 11 集（#pawtv01–#pawtv11）、出發去救援官方短片 22 集（#pawr01–#pawr22）、
+         天天的音樂派對官方音樂短片 28 首（#pawm01–#pawm28）、
+         灰灰的維修站官方短片 28 集（#pawg01–#pawg28）、YouTube 官方全集 6 集（#pawyt01–#pawyt06）；
          上一集／下一集（音樂組用上一首／下一首）按各組清單順序跳。
-         嵌入配方同站內其他資源一致：官方 player.html 帶齊 isOutside＋aid＋bvid＋cid，唔加 referrerpolicy。 */
+         B 站嵌入配方同站內其他資源一致：官方 player.html 帶齊 isOutside＋aid＋bvid＋cid，唔加 referrerpolicy；
+         YouTube 用 youtube-nocookie embed。 */
       (function () {
         var PAW_AC = {
           "BV1izhf6zEwd": ["117323306441309", "42149281980"],
@@ -2175,6 +2198,38 @@
           "BV15A4o6QEBb": ["117168251410957", "41334934851"],
           "BV1e64R6mEht": ["117166808505744", "41323530900"],
           "BV1MAtF6JEsZ": ["117170650617835", "41344961294"],
+          "BV1iatw6TE4N": ["117171170644358", "41348891629"],
+          "BV1pjtw67EVA": ["117171002809838", "41347583822"],
+          "BV1uJ4f6UETY": ["117170851877113", "41346404014"],
+          "BV11s4f65Er2": ["117170734374246", "41345482959"],
+          "BV1kb42187UU": ["1804203098", "1531785701"],
+          "BV1ai421y7NG": ["1454102985", "1532216012"],
+          "BV1Wf42127RB": ["1204307520", "1539955104"],
+          "BV1Ct421u7bU": ["1754383868", "1541035848"],
+          "BV1sy411e7fs": ["1954807521", "1550222264"],
+          "BV11M4m167A4": ["1305020171", "1558979170"],
+          "BV16m421N7dW": ["1605245900", "1560794305"],
+          "BV1jf421z7ig": ["1206034307", "1607002168"],
+          "BV1Sb421n7YS": ["1806109035", "1607939309"],
+          "BV1fw4m1a7ww": ["1106139753", "1614451073"],
+          "BV1fi421a7us": ["1456045333", "1615170871"],
+          "BV11w4m1r77N": ["1106278004", "1621883660"],
+          "BV1Li421a7nN": ["1456423050", "1622588572"],
+          "BV1hw4m1k7bK": ["1106391941", "1629336507"],
+          "BV1TNpbeCEvt": ["113096756760560", "25778195682"],
+          "BV1ZHpBeQEEv": ["113101672350861", "25788550864"],
+          "BV1vGtKeTEaW": ["113135864323174", "25858541813"],
+          "BV1BZ4SehEvn": ["113141300075511", "25870532949"],
+          "BV1kntremEmJ": ["113175458488104", "25948522623"],
+          "BV1zktSevEoN": ["113180911083304", "25960711680"],
+          "BV12ixTeQEE6": ["113215103046772", "26047284980"],
+          "BV173DrY5EUf": ["113452903305656", "26685738444"],
+          "BV1HimzYBE3z": ["113458624336395", "26700811289"],
+          "BV1zBUeYREvk": ["113492866635510", "26793479664"],
+          "BV1wSUkYnEEt": ["113498235409964", "26809601084"],
+          "BV112BqYUEK9": ["113527629290611", "26913934930"],
+          "BV1vWB2YtEfC": ["113532645547071", "26938836981"],
+          "BV1fwBbY2Eky": ["113537863392442", "26964529139"],
           "BV1oVQ4YzEhh": ["114169172991741", "28887154978"],
           "BV1ZKXhY9E1J": ["114210159729968", "29023799113"],
           "BV15HZaYwEMc": ["114246700569106", "29137831799"],
@@ -2234,6 +2289,44 @@
           var src = biliUrl(bvid);
           biliWrap.setAttribute("data-bili-src", src);
           biliWrap.innerHTML = '<iframe src="' + src + '" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen webkitallowfullscreen mozallowfullscreen title="' + title + '"></iframe>';
+        }
+        function ytUrl(ytId) {
+          return "https://www.youtube-nocookie.com/embed/" + ytId + "?rel=0";
+        }
+        function pawYtMount(ev, ytId, title) {
+          var ytWrap = ev.querySelector(".yt-wrap");
+          var src = ytUrl(ytId);
+          ytWrap.setAttribute("data-yt-src", src);
+          ytWrap.innerHTML = '<iframe src="' + src + '" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen webkitallowfullscreen mozallowfullscreen title="' + title + '"></iframe>';
+        }
+        function pawYtPlayer(viewKey, backKey, backLabel, clouds, h1Html, subtitle, sectionH2, sectionP, navHtml, footerBig, footerText, ytId, playerTitle) {
+          var ev = document.createElement("div");
+          ev.className = "ep-view ep-gen yt-ep paw-ep";
+          ev.hidden = true;
+          ev.setAttribute("data-view", viewKey);
+          ev.innerHTML =
+            '<div class="ep-topbar"><button type="button" class="back-home" data-nav="' + backKey + '">' + backLabel + "</button></div>" +
+            '<div class="wrap">' +
+              '<header class="hero">' +
+                '<div class="clouds" aria-hidden="true">' + clouds + "</div>" +
+                "<h1>" + h1Html + "</h1>" +
+                '<p class="subtitle">' + subtitle + "</p>" +
+              "</header>" +
+              '<section aria-label="睇正片">' +
+                '<div class="section-head"><div class="badge" aria-hidden="true">📺</div><div>' +
+                  "<h2>" + sectionH2 + "</h2>" +
+                  "<p>" + sectionP + "</p>" +
+                "</div></div>" +
+                '<div class="video-card"><div class="bili-wrap yt-wrap"></div></div>' +
+              "</section>" +
+              navHtml +
+              "<footer>" +
+                '<div class="big" aria-hidden="true">' + footerBig + "</div>" +
+                "<p>" + footerText + "</p>" +
+              "</footer>" +
+            "</div>";
+          document.body.appendChild(ev);
+          pawYtMount(ev, ytId, playerTitle);
         }
         function pawPicker(viewKey, backKey, backLabel, clouds, h1Html, subtitle, cards, footerBig, footerText) {
           var view = document.createElement("div");
@@ -2297,7 +2390,7 @@
             "</span></a>";
         }
 
-        /* ---------- 正劇長篇：揀集頁 #pawtv ＋ 播放頁 #pawtv01–#pawtv07 ---------- */
+        /* ---------- 遊戲任務篇：揀集頁 #pawtv ＋ 播放頁 #pawtv01–#pawtv11 ---------- */
         var PAW_TV = [
           [1, "🚒", "Rocky & Marshall's BIG Rescue Mission!", "灰灰同毛毛嘅大救援", 20, "BV1izhf6zEwd"],
           [2, "🛠️", "Rocky Builds a New Grabber for Skye!", "灰灰為天天造新抓手", 20, "BV1UKe86JEpd"],
@@ -2305,18 +2398,22 @@
           [4, "♻️", "Rocky's Recycling Rescue", "灰灰回收大作戰", 19, "BV1sEtL6WEFu"],
           [5, "🎒", "New Adventure Special Mission", "特別救援任務", 20, "BV15A4o6QEBb"],
           [6, "🧭", "Big Adventure: Full Rescue Mission", "大冒險：全員救援", 20, "BV1e64R6mEht"],
-          [7, "🚀", "New Adventurous Mission", "新冒險任務", 12, "BV1MAtF6JEsZ"]
+          [7, "🚀", "New Adventurous Mission", "新冒險任務", 12, "BV1MAtF6JEsZ"],
+          [8, "🐋", "Save the Beached Whale", "拯救擱淺鯨魚", null, "BV1iatw6TE4N"],
+          [9, "🦭", "Save Wally the Walrus", "拯救海象 Wally", null, "BV1pjtw67EVA"],
+          [10, "🏔️", "Help an Injured Jake", "幫助受傷的 Jake", null, "BV1uJ4f6UETY"],
+          [11, "🦅", "Save an Eagle", "拯救老鷹", null, "BV11s4f65Er2"]
         ];
         function pawtvKey(n) { return "pawtv" + pawPad(n); }
         var pawtvCards = "";
         PAW_TV.forEach(function (ep) {
-          pawtvCards += pawCard(pawtvKey(ep[0]), "第 " + ep[0] + " 集", ep[1], ep[2], ep[3], "約 " + ep[4] + " 分鐘", "▶ 撳入去睇片",
+          pawtvCards += pawCard(pawtvKey(ep[0]), "第 " + ep[0] + " 集", ep[1], ep[2], ep[3], ep[4] ? ("約 " + ep[4] + " 分鐘") : "英文原聲", "▶ 撳入去睇片",
             "第 " + ep[0] + " 集 " + ep[2] + " " + ep[3] + "，已推出，撳入去睇片");
         });
         pawPicker("pawtv", "paw", "← 返回汪汪隊揀系列", "🐾 ✨ 🐾",
-          '📺 汪汪隊：<span class="en">正劇長篇</span>',
-          "全長故事 · 共 7 集 · 英文原聲 · B 站連結版，撳一集即刻睇片學英文！",
-          pawtvCards, "🐾 ✨ 🐾", "汪汪隊正劇長篇 · 揀一集開始大救援啦！");
+          '🎮 汪汪隊：<span class="en">遊戲任務篇</span>',
+          "遊戲任務錄影 · 共 11 集 · 英文原聲 · B 站連結版，撳一集即刻睇片學英文！",
+          pawtvCards, "🐾 ✨ 🐾", "汪汪隊遊戲任務篇 · 揀一集開始大救援啦！");
         PAW_TV.forEach(function (ep, idx) {
           var prev = idx > 0 ? PAW_TV[idx - 1] : null;
           var next = idx < PAW_TV.length - 1 ? PAW_TV[idx + 1] : null;
@@ -2324,10 +2421,10 @@
           if (prev) navHtml += '<button type="button" class="back-home nav-prev" data-nav="' + pawtvKey(prev[0]) + '">← 上一集 ' + prev[2] + "</button>";
           if (next) navHtml += '<button type="button" class="back-home nav-next" data-nav="' + pawtvKey(next[0]) + '">下一集 ' + next[2] + " →</button>";
           navHtml += "</div>";
-          pawPlayer(pawtvKey(ep[0]), "pawtv", "← 返回正劇長篇揀集數",
+          pawPlayer(pawtvKey(ep[0]), "pawtv", "← 返回遊戲任務篇揀集數",
             "☁️ " + ep[1] + " ☁️",
             "🐾 汪汪隊：<span class=\"en\">" + ep[2] + "</span>",
-            "《" + ep[3] + "》 · 片長約 " + ep[4] + " 分鐘 · 英文原聲",
+            "《" + ep[3] + "》" + (ep[4] ? (" · 片長約 " + ep[4] + " 分鐘") : "") + " · 英文原聲",
             "睇正片 Watch the Episode",
             "撳播放掣就睇到今集《" + ep[2] + "》全片，一邊睇一邊學！",
             navHtml, ep[1] + " ✨ " + ep[1],
@@ -2446,6 +2543,102 @@
             "天天的音樂派對《" + ep[1] + "》· 聽完歌，記得跟住唱呀！",
             ep[2], "PAW Patrol " + ep[1] + " Bilibili 播放器");
         });
+
+        /* ---------- 灰灰的維修站：揀集頁 #pawgarage ＋ 播放頁 #pawg01–#pawg28 ---------- */
+        var PAW_GARAGE = [
+          [1, "BV1kb42187UU"],
+          [2, "BV1ai421y7NG"],
+          [3, "BV1Wf42127RB"],
+          [4, "BV1Ct421u7bU"],
+          [5, "BV1sy411e7fs"],
+          [6, "BV11M4m167A4"],
+          [7, "BV16m421N7dW"],
+          [8, "BV1jf421z7ig"],
+          [9, "BV1Sb421n7YS"],
+          [10, "BV1fw4m1a7ww"],
+          [11, "BV1fi421a7us"],
+          [12, "BV11w4m1r77N"],
+          [13, "BV1Li421a7nN"],
+          [14, "BV1hw4m1k7bK"],
+          [15, "BV1TNpbeCEvt"],
+          [16, "BV1ZHpBeQEEv"],
+          [17, "BV1vGtKeTEaW"],
+          [18, "BV1BZ4SehEvn"],
+          [19, "BV1kntremEmJ"],
+          [20, "BV1zktSevEoN"],
+          [21, "BV12ixTeQEE6"],
+          [22, "BV173DrY5EUf"],
+          [23, "BV1HimzYBE3z"],
+          [24, "BV1zBUeYREvk"],
+          [25, "BV1wSUkYnEEt"],
+          [26, "BV112BqYUEK9"],
+          [27, "BV1vWB2YtEfC"],
+          [28, "BV1fwBbY2Eky"]
+        ];
+        function pawgKey(n) { return "pawg" + pawPad(n); }
+        var pawgCards = "";
+        PAW_GARAGE.forEach(function (ep) {
+          pawgCards += pawCard(pawgKey(ep[0]), "第 " + ep[0] + " 集", "🔧", "第 " + ep[0] + " 集", "灰灰的維修站 Rocky's Garage", "官方短片", "▶ 撳入去睇片",
+            "灰灰的維修站第 " + ep[0] + " 集，已推出，撳入去睇片");
+        });
+        pawPicker("pawgarage", "paw", "← 返回汪汪隊揀系列", "🔧 ✨ 🔧",
+          '🔧 汪汪隊：<span class="en">灰灰的維修站</span>',
+          "官方短片系列 · 全 28 集 · 英文原聲 · B 站連結版",
+          pawgCards, "🔧 ✨ 🔧", "灰灰的維修站 · 揀一集開始睇啦！");
+        PAW_GARAGE.forEach(function (ep, idx) {
+          var prev = idx > 0 ? PAW_GARAGE[idx - 1] : null;
+          var next = idx < PAW_GARAGE.length - 1 ? PAW_GARAGE[idx + 1] : null;
+          var navHtml = '<div class="ep-nav">';
+          if (prev) navHtml += '<button type="button" class="back-home nav-prev" data-nav="' + pawgKey(prev[0]) + '">← 上一集 第 ' + prev[0] + " 集</button>";
+          if (next) navHtml += '<button type="button" class="back-home nav-next" data-nav="' + pawgKey(next[0]) + '">下一集 第 ' + next[0] + " 集 →</button>";
+          navHtml += "</div>";
+          pawPlayer(pawgKey(ep[0]), "pawgarage", "← 返回灰灰的維修站揀集數",
+            "☁️ 🔧 ☁️",
+            "🔧 灰灰的維修站：<span class=\"en\">第 " + ep[0] + " 集</span>",
+            "汪汪隊官方短片 · 第 " + ep[0] + " 集 / 共 28 集 · 英文原聲",
+            "睇正片 Watch the Episode",
+            "撳播放掣就睇到第 " + ep[0] + " 集全片，一邊睇一邊學！",
+            navHtml, "🔧 ✨ 🔧",
+            "灰灰的維修站第 " + ep[0] + " 集 · 睇完片，記得大聲講出嚟呀！",
+            ep[1], "PAW Patrol Rocky's Garage 第 " + ep[0] + " 集 Bilibili 播放器");
+        });
+
+        /* ---------- YouTube 官方全集：揀集頁 #pawyt ＋ 播放頁 #pawyt01–#pawyt06 ---------- */
+        var PAW_YT = [
+          [1, "👽", "Pups Save a Space Alien", "拯救太空外星人", 12, "PkwwTMdAQqM"],
+          [2, "🐬", "Pups Save a Dolphin Pup", "拯救海豚寶寶", 12, "GlJJRBvbvl0"],
+          [3, "🐧", "Pups Save the Penguins", "拯救企鵝", 12, "7FIDxRudCiA"],
+          [4, "🏴‍☠️", "Pups and the Pirate Treasure", "小狗與海盜寶藏", 23, "hc4hH7JMV_g"],
+          [5, "🦕", "Dino Doubles", "恐龍雙胞胎", 23, "Da9NrdkVHno"],
+          [6, "🚛", "Big Truck Pups Save the Swiped Speakers", "拯救被偷走的喇叭", 11, "7fVuSe91mA8"]
+        ];
+        function pawytKey(n) { return "pawyt" + pawPad(n); }
+        var pawytCards = "";
+        PAW_YT.forEach(function (ep) {
+          pawytCards += pawCard(pawytKey(ep[0]), "第 " + ep[0] + " 集", ep[1], ep[2], ep[3], "約 " + ep[4] + " 分鐘", "▶ 撳入去睇片",
+            "第 " + ep[0] + " 集 " + ep[2] + " " + ep[3] + "，已推出，撳入去睇片");
+        });
+        pawPicker("pawyt", "paw", "← 返回汪汪隊揀系列", "▶️ ✨ ▶️",
+          '▶️ 汪汪隊：<span class="en">YouTube 官方全集</span>',
+          "官方全集 · 共 6 集 · 英文原聲 · YouTube 連結版，撳一集即刻睇片學英文！",
+          pawytCards, "▶️ ✨ ▶️", "YouTube 官方全集 · 揀一集開始大救援啦！");
+        PAW_YT.forEach(function (ep, idx) {
+          var prev = idx > 0 ? PAW_YT[idx - 1] : null;
+          var next = idx < PAW_YT.length - 1 ? PAW_YT[idx + 1] : null;
+          var navHtml = '<div class="ep-nav">';
+          if (prev) navHtml += '<button type="button" class="back-home nav-prev" data-nav="' + pawytKey(prev[0]) + '">← 上一集 ' + prev[2] + "</button>";
+          if (next) navHtml += '<button type="button" class="back-home nav-next" data-nav="' + pawytKey(next[0]) + '">下一集 ' + next[2] + " →</button>";
+          navHtml += "</div>";
+          pawYtPlayer(pawytKey(ep[0]), "pawyt", "← 返回 YouTube 官方全集揀集數",
+            "☁️ " + ep[1] + " ☁️",
+            "🐾 汪汪隊：<span class=\"en\">" + ep[2] + "</span>",
+            "《" + ep[3] + "》 · 片長約 " + ep[4] + " 分鐘 · 英文原聲 · YouTube 官方版",
+            "睇正片 Watch the Episode",
+            "撳播放掣就睇到今集《" + ep[2] + "》全片，一邊睇一邊學！",
+            navHtml, ep[1] + " ✨ " + ep[1],
+            "汪汪隊《" + ep[3] + "》· 睇完片，記得大聲講出嚟呀！",
+            ep[5], "PAW Patrol " + ep[2] + " YouTube 播放器");
+        });
       })();
     </script>
 
@@ -2485,7 +2678,7 @@
           var cards = scope.querySelectorAll(".video-card");
           for (var i = 0; i < cards.length; i++) {
             var card = cards[i];
-            var wrap0 = card.querySelector(".bili-wrap");
+            var wrap0 = card.querySelector(".bili-wrap, .yt-wrap");
             if (!wrap0) continue;
             var existing = wrap0.querySelector("iframe");
             if (existing) enhancePlayerIframe(existing);
@@ -2501,7 +2694,7 @@
             bar.appendChild(btn);
             card.appendChild(bar);
           }
-          var wrapsAll = scope.querySelectorAll(".bili-wrap");
+          var wrapsAll = scope.querySelectorAll(".bili-wrap, .yt-wrap");
           for (var j = 0; j < wrapsAll.length; j++) {
             var f = wrapsAll[j].querySelector("iframe");
             if (f) enhancePlayerIframe(f);
@@ -2512,14 +2705,14 @@
           while (node && node !== document) {
             if (node.querySelector) {
               var direct = null;
-              // 優先搵同一個 .video-card 入面嘅 .bili-wrap
-              if (node.classList && node.classList.contains("video-card")) { direct = node.querySelector(".bili-wrap"); if (direct) return direct; }
+              // 優先搵同一個 .video-card 入面嘅 .bili-wrap／.yt-wrap
+              if (node.classList && node.classList.contains("video-card")) { direct = node.querySelector(".bili-wrap, .yt-wrap"); if (direct) return direct; }
             }
             node = node.parentNode;
           }
           var card = btn;
           while (card && card !== document && !(card.classList && card.classList.contains("video-card"))) card = card.parentNode;
-          if (card && card.querySelector) return card.querySelector(".bili-wrap");
+          if (card && card.querySelector) return card.querySelector(".bili-wrap, .yt-wrap");
           return null;
         }
         function requestContainerFullscreen(container) {
@@ -2551,12 +2744,13 @@
         window.__ensureFullscreenButtons = ensureFullscreenButtons;
         function mountBili(view) {
           if (!view || !view.querySelectorAll) return;
-          var wraps = view.querySelectorAll(".bili-wrap");
+          var wraps = view.querySelectorAll(".bili-wrap, .yt-wrap");
           for (var i = 0; i < wraps.length; i++) {
             var wrap = wraps[i];
             var existIfr = wrap.querySelector("iframe");
             if (existIfr) { enhancePlayerIframe(existIfr); continue; }
-            var src = wrap.getAttribute("data-bili-src");
+            var isYt = wrap.classList && wrap.classList.contains("yt-wrap");
+            var src = wrap.getAttribute("data-yt-src") || wrap.getAttribute("data-bili-src");
             if (!src) continue;
             var ifr = document.createElement("iframe");
             ifr.setAttribute("src", src);
@@ -2564,19 +2758,24 @@
             ifr.setAttribute("allowfullscreen", "");
             ifr.setAttribute("webkitallowfullscreen", "");
             ifr.setAttribute("mozallowfullscreen", "");
-            ifr.setAttribute("title", "Bilibili 播放器");
+            ifr.setAttribute("title", isYt ? "YouTube 播放器" : "Bilibili 播放器");
             wrap.appendChild(ifr);
           }
           ensureFullscreenButtons(view);
         }
         function unmountBili(view) {
           if (!view || !view.querySelectorAll) return;
-          var wraps = view.querySelectorAll(".bili-wrap");
+          var wraps = view.querySelectorAll(".bili-wrap, .yt-wrap");
           for (var i = 0; i < wraps.length; i++) {
             var wrap = wraps[i];
             var ifr = wrap.querySelector("iframe");
             if (!ifr) continue;
-            if (!wrap.getAttribute("data-bili-src")) wrap.setAttribute("data-bili-src", ifr.getAttribute("src"));
+            var isYt2 = wrap.classList && wrap.classList.contains("yt-wrap");
+            if (isYt2) {
+              if (!wrap.getAttribute("data-yt-src")) wrap.setAttribute("data-yt-src", ifr.getAttribute("src"));
+            } else if (!wrap.getAttribute("data-bili-src")) {
+              wrap.setAttribute("data-bili-src", ifr.getAttribute("src"));
+            }
             wrap.removeChild(ifr);
           }
         }
@@ -2620,10 +2819,12 @@
           if (h === "#pawtv") return "pawtv";
           if (h === "#pawrescue") return "pawrescue";
           if (h === "#pawmusic") return "pawmusic";
+          if (h === "#pawgarage") return "pawgarage";
+          if (h === "#pawyt") return "pawyt";
           var ptm = h.match(/^#pawtv(\d{2})$/);
           if (ptm) {
             var ptn = parseInt(ptm[1], 10);
-            if (ptn >= 1 && ptn <= 7) return "pawtv" + ptm[1];
+            if (ptn >= 1 && ptn <= 11) return "pawtv" + ptm[1];
           }
           var prm = h.match(/^#pawr(\d{2})$/);
           if (prm) {
@@ -2634,6 +2835,16 @@
           if (pmm) {
             var pmn = parseInt(pmm[1], 10);
             if (pmn >= 1 && pmn <= 28) return "pawm" + pmm[1];
+          }
+          var pgm = h.match(/^#pawg(\d{2})$/);
+          if (pgm) {
+            var pgn = parseInt(pgm[1], 10);
+            if (pgn >= 1 && pgn <= 28) return "pawg" + pgm[1];
+          }
+          var pym = h.match(/^#pawyt(\d{2})$/);
+          if (pym) {
+            var pyn = parseInt(pym[1], 10);
+            if (pyn >= 1 && pyn <= 6) return "pawyt" + pym[1];
           }
           if (h === "#sss") return "sss";
           var sm = h.match(/^#sss(\d{2})$/);
@@ -2681,9 +2892,13 @@
           else if (nav === "pawtv") go("pawtv");
           else if (nav === "pawrescue") go("pawrescue");
           else if (nav === "pawmusic") go("pawmusic");
+          else if (nav === "pawgarage") go("pawgarage");
+          else if (nav === "pawyt") go("pawyt");
           else if (/^pawtv\d{2}$/.test(nav)) go(nav);
           else if (/^pawr\d{2}$/.test(nav)) go(nav);
           else if (/^pawm\d{2}$/.test(nav)) go(nav);
+          else if (/^pawg\d{2}$/.test(nav)) go(nav);
+          else if (/^pawyt\d{2}$/.test(nav)) go(nav);
           else if (nav === "sss") go("sss");
           else if (/^sss\d{2}$/.test(nav)) go(nav);
           else if (/^s[1-7]$/.test(nav)) go(nav);

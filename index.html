@@ -655,24 +655,23 @@
         border: 0;
         display: block;
       }
-      /* ---------- iPad 全屏修復：由本站按鈕對播放器容器請求全屏 ----------
-         iPad Safari 對跨源 iframe 自帶全屏掣支援唔穩定，會變浮窗／畫中畫；
-         改由本站頁面對 .bili-wrap／.yt-wrap 容器呼叫 requestFullscreen，進入真全屏。 */
+      /* ---------- iPad 全屏修復（只限 B 站 .bili-wrap）：由本站按鈕對播放器容器請求全屏 ----------
+         iPad Safari 對 B 站跨源 iframe 自帶全屏掣支援唔穩定，會變浮窗／畫中畫；
+         改由本站頁面對 .bili-wrap 容器呼叫 requestFullscreen，進入真全屏。
+         若原生 API 全部唔得（尤其 iOS 主畫面 standalone 模式），JS 會改用
+         .pseudo-fullscreen CSS 後備，保證撳掣一定有可見反應，唔會靜默冇反應。
+         YouTube（.yt-wrap）唔用呢套：佢自帶全屏掣喺 iPad 正常，頁面亦唔會顯示本站全屏掣。 */
       .ep-view .bili-wrap:fullscreen,
-      .ep-view .bili-wrap:-webkit-full-screen,
-      .ep-view .yt-wrap:fullscreen,
-      .ep-view .yt-wrap:-webkit-full-screen {
+      .ep-view .bili-wrap:-webkit-full-screen {
         width: 100%;
         height: 100%;
         max-width: none;
         aspect-ratio: auto;
         border-radius: 0;
-        background: var(--e-bg);
+        background: #000;
       }
       .ep-view .bili-wrap:fullscreen iframe,
-      .ep-view .bili-wrap:-webkit-full-screen iframe,
-      .ep-view .yt-wrap:fullscreen iframe,
-      .ep-view .yt-wrap:-webkit-full-screen iframe {
+      .ep-view .bili-wrap:-webkit-full-screen iframe {
         position: absolute;
         inset: 0;
         width: 100%;
@@ -680,10 +679,56 @@
         border: 0;
         display: block;
       }
+      /* CSS 偽全屏後備（只限 B 站）：原生方法全部缺失／失敗時使用，iOS standalone 都有效 */
+      .ep-view .bili-wrap.pseudo-fullscreen,
+      .bili-wrap.pseudo-fullscreen {
+        position: fixed !important;
+        inset: 0 !important;
+        width: 100vw !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        z-index: 9999 !important;
+        background: #000 !important;
+        border-radius: 0 !important;
+        aspect-ratio: auto !important;
+        max-width: none !important;
+        max-height: none !important;
+      }
+      .ep-view .bili-wrap.pseudo-fullscreen iframe,
+      .bili-wrap.pseudo-fullscreen iframe {
+        position: absolute !important;
+        inset: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        border: 0 !important;
+        display: block !important;
+      }
+      body.pseudo-fs-open { overflow: hidden !important; }
       .ep-view .player-fs-bar {
         display: flex;
         justify-content: center;
         margin-top: 10px;
+      }
+      /* 偽全屏時，同一條 bar 固定喺右上角浮起，掣保持可見可撳，用嚟退出 */
+      .ep-view .player-fs-bar.pseudo-fs-bar {
+        position: fixed !important;
+        top: calc(env(safe-area-inset-top, 0px) + 12px) !important;
+        right: 12px !important;
+        left: auto !important;
+        bottom: auto !important;
+        z-index: 10001 !important;
+        margin: 0 !important;
+        justify-content: flex-end !important;
+      }
+      .ep-view .player-fs-bar.pseudo-fs-bar .fullscreen-btn {
+        background: rgba(255, 255, 255, 0.97) !important;
+        color: #0b3a5e !important;
+        border-color: #57c8f5 !important;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5) !important;
+        min-width: 138px !important;
+        min-height: 46px !important;
+        padding: 9px 18px !important;
+        font-size: 15px !important;
       }
       .ep-view .fullscreen-btn {
         font-family: "Nunito", "PingFang TC", "PingFang HK", "Microsoft JhengHei", sans-serif;
@@ -2673,6 +2718,12 @@
             ifr.setAttribute("mozallowfullscreen", "");
           } catch (e) { /* 屬性加唔到都唔影響播放 */ }
         }
+        function isYouTubeWrap(wrap) {
+          if (!wrap) return false;
+          if (wrap.classList && wrap.classList.contains("yt-wrap")) return true;
+          if (wrap.getAttribute && wrap.getAttribute("data-yt-src")) return true;
+          return false;
+        }
         function ensureFullscreenButtons(root) {
           var scope = (root && root.querySelectorAll) ? root : document;
           var cards = scope.querySelectorAll(".video-card");
@@ -2682,6 +2733,21 @@
             if (!wrap0) continue;
             var existing = wrap0.querySelector("iframe");
             if (existing) enhancePlayerIframe(existing);
+            // YouTube 頁面唔需要本站全屏掣：YouTube 播放器自帶全屏喺 iPad 正常運作。
+            // 若 enhancer 之前加咗掣，喺 YouTube 卡上面要移除成條 bar，唔好再加。
+            if (isYouTubeWrap(wrap0)) {
+              var ytBtn = card.querySelector("[data-fullscreen-btn]");
+              if (ytBtn) {
+                var ytBar = ytBtn.parentNode;
+                if (ytBar && ytBar.classList && ytBar.classList.contains("player-fs-bar") && ytBar.parentNode) ytBar.parentNode.removeChild(ytBar);
+                else if (ytBtn.parentNode) ytBtn.parentNode.removeChild(ytBtn);
+              }
+              var strayBars = card.querySelectorAll(".player-fs-bar");
+              for (var s = 0; s < strayBars.length; s++) {
+                if (strayBars[s].parentNode) strayBars[s].parentNode.removeChild(strayBars[s]);
+              }
+              continue;
+            }
             if (card.querySelector("[data-fullscreen-btn]")) continue;
             var bar = document.createElement("div");
             bar.className = "player-fs-bar";
@@ -2701,46 +2767,199 @@
           }
         }
         function findPlayerContainer(btn) {
+          // 只限 B 站容器：YouTube 容器（同時帶 .yt-wrap）唔屬於本站全屏系統
           var node = btn;
           while (node && node !== document) {
             if (node.querySelector) {
               var direct = null;
-              // 優先搵同一個 .video-card 入面嘅 .bili-wrap／.yt-wrap
-              if (node.classList && node.classList.contains("video-card")) { direct = node.querySelector(".bili-wrap, .yt-wrap"); if (direct) return direct; }
+              if (node.classList && node.classList.contains("video-card")) { direct = node.querySelector(".bili-wrap:not(.yt-wrap)"); if (direct) return direct; }
             }
             node = node.parentNode;
           }
           var card = btn;
           while (card && card !== document && !(card.classList && card.classList.contains("video-card"))) card = card.parentNode;
-          if (card && card.querySelector) return card.querySelector(".bili-wrap, .yt-wrap");
+          if (card && card.querySelector) return card.querySelector(".bili-wrap:not(.yt-wrap)");
           return null;
         }
-        function requestContainerFullscreen(container) {
-          if (!container) return;
-          try {
-            var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
-            if (fsEl) {
-              if (document.exitFullscreen) document.exitFullscreen();
-              else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-              return;
+        function getCardForContainer(container) {
+          var n = container;
+          while (n && n !== document) {
+            if (n.classList && n.classList.contains("video-card")) return n;
+            n = n.parentNode;
+          }
+          return null;
+        }
+        function getButtonForContainer(container) {
+          var card = getCardForContainer(container);
+          if (card) return card.querySelector("[data-fullscreen-btn]");
+          return null;
+        }
+        function getBarForContainer(container) {
+          var card = getCardForContainer(container);
+          if (card) return card.querySelector(".player-fs-bar");
+          return null;
+        }
+        function setButtonState(btn, isFs) {
+          if (!btn) return;
+          btn.textContent = isFs ? "✕ 退出全屏" : "⛶ 全屏播放";
+          btn.setAttribute("aria-label", isFs ? "退出全屏" : "全屏播放");
+          if (isFs) btn.classList.add("is-fs-active"); else btn.classList.remove("is-fs-active");
+        }
+        function isNativeFullscreenActive() {
+          return !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
+        }
+        function syncFullscreenButtons() {
+          var btns = document.querySelectorAll("[data-fullscreen-btn]");
+          var nativeEl = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement;
+          for (var i = 0; i < btns.length; i++) {
+            var b = btns[i];
+            var cont = findPlayerContainer(b);
+            var active = false;
+            if (cont) {
+              if (cont.classList.contains("pseudo-fullscreen")) active = true;
+              else if (nativeEl && (nativeEl === cont)) active = true;
+              else if (nativeEl && cont.querySelector) {
+                var ifr0 = cont.querySelector("iframe");
+                if (ifr0 && nativeEl === ifr0) active = true;
+              }
             }
-          } catch (e) {}
-          try {
-            var result = null;
-            if (container.requestFullscreen) result = container.requestFullscreen();
-            else if (container.webkitRequestFullscreen) result = container.webkitRequestFullscreen();
-            else if (container.mozRequestFullScreen) result = container.mozRequestFullScreen();
-            else if (container.msRequestFullscreen) result = container.msRequestFullscreen();
-            if (result && typeof result.catch === "function") {
-              result.catch(function () {
-                try { if (container.webkitRequestFullscreen) container.webkitRequestFullscreen(); } catch (e2) {}
-              });
-            }
-          } catch (err) {
-            try { if (container.webkitRequestFullscreen) container.webkitRequestFullscreen(); } catch (e3) {}
+            setButtonState(b, active);
           }
         }
+        function enterPseudoFullscreen(container) {
+          if (!container) return;
+          if (isYouTubeWrap(container)) return;
+          container.classList.add("pseudo-fullscreen");
+          try { document.body.classList.add("pseudo-fs-open"); } catch (e) {}
+          var bar = getBarForContainer(container);
+          if (bar) bar.classList.add("pseudo-fs-bar");
+          var btn = getButtonForContainer(container);
+          setButtonState(btn, true);
+          // Keep button focusable / visible above player
+          syncFullscreenButtons();
+        }
+        function exitPseudoFullscreen(container) {
+          var target = container;
+          if (!target || !target.classList || !target.classList.contains("pseudo-fullscreen")) {
+            target = document.querySelector(".bili-wrap.pseudo-fullscreen");
+          }
+          if (!target) {
+            try { document.body.classList.remove("pseudo-fs-open"); } catch (e) {}
+            var bars = document.querySelectorAll(".player-fs-bar.pseudo-fs-bar");
+            for (var k = 0; k < bars.length; k++) bars[k].classList.remove("pseudo-fs-bar");
+            syncFullscreenButtons();
+            return;
+          }
+          var bar2 = getBarForContainer(target);
+          target.classList.remove("pseudo-fullscreen");
+          if (bar2) bar2.classList.remove("pseudo-fs-bar");
+          // If no other pseudo remains, unlock scroll
+          if (!document.querySelector(".bili-wrap.pseudo-fullscreen")) {
+            try { document.body.classList.remove("pseudo-fs-open"); } catch (e2) {}
+          }
+          syncFullscreenButtons();
+        }
+        function attemptFullscreen(el, methodName) {
+          return new Promise(function (resolve) {
+            if (!el || typeof el[methodName] !== "function") { resolve(false); return; }
+            var settled = false;
+            function finish(ok) { if (!settled) { settled = true; resolve(!!ok); } }
+            try {
+              var res = el[methodName]();
+              if (res && typeof res.then === "function") {
+                res.then(function () {
+                  setTimeout(function () {
+                    finish(isNativeFullscreenActive());
+                  }, 50);
+                }).catch(function () { finish(false); });
+                setTimeout(function () { finish(false); }, 900);
+              } else {
+                setTimeout(function () {
+                  finish(isNativeFullscreenActive());
+                }, 140);
+              }
+            } catch (err) { finish(false); }
+          });
+        }
+        function requestContainerFullscreen(container, btnEl) {
+          if (container && isYouTubeWrap(container)) return;
+          if (!container) {
+            // No container found: never silent no-op — try to find any visible player and pseudo it
+            var anyWrap = document.querySelector(".bili-wrap:not(.yt-wrap)");
+            if (anyWrap) enterPseudoFullscreen(anyWrap);
+            return;
+          }
+          var btn = btnEl || getButtonForContainer(container);
+          // 1) If this container is already pseudo-fullscreen, tap exits it
+          if (container.classList.contains("pseudo-fullscreen")) {
+            exitPseudoFullscreen(container);
+            return;
+          }
+          // 2) If another container is pseudo, exit that one
+          var otherPseudo = document.querySelector(".bili-wrap.pseudo-fullscreen");
+          if (otherPseudo && otherPseudo !== container) {
+            exitPseudoFullscreen(otherPseudo);
+            return;
+          }
+          // 3) If native fullscreen is active, tap exits it
+          try {
+            var fsEl = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement;
+            if (fsEl) {
+              try {
+                if (document.exitFullscreen) { var p = document.exitFullscreen(); if (p && typeof p.catch === "function") p.catch(function () {}); }
+                else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+                else if (document.mozCancelFullScreen) document.mozCancelFullScreen();
+                else if (document.msExitFullscreen) document.msExitFullscreen();
+              } catch (e) {}
+              setTimeout(syncFullscreenButtons, 60);
+              return;
+            }
+          } catch (e2) {}
+          var iframe = container.querySelector ? container.querySelector("iframe") : null;
+          // Fallback chain: container standard -> container webkit -> container moz/ms -> iframe standard -> iframe webkit -> iframe moz/ms -> CSS pseudo
+          attemptFullscreen(container, "requestFullscreen").then(function (ok1) {
+            if (ok1) { syncFullscreenButtons(); return null; }
+            return attemptFullscreen(container, "webkitRequestFullscreen");
+          }).then(function (ok2) {
+            if (ok2 === null) return null;
+            if (ok2) { syncFullscreenButtons(); return null; }
+            return attemptFullscreen(container, "mozRequestFullScreen");
+          }).then(function (ok3) {
+            if (ok3 === null) return null;
+            if (ok3) { syncFullscreenButtons(); return null; }
+            return attemptFullscreen(container, "msRequestFullscreen");
+          }).then(function (ok4) {
+            if (ok4 === null) return null;
+            if (ok4) { syncFullscreenButtons(); return null; }
+            if (!iframe) return false;
+            return attemptFullscreen(iframe, "requestFullscreen");
+          }).then(function (ok5) {
+            if (ok5 === null) return null;
+            if (ok5) { syncFullscreenButtons(); return null; }
+            if (!iframe) return false;
+            return attemptFullscreen(iframe, "webkitRequestFullscreen");
+          }).then(function (ok6) {
+            if (ok6 === null) return null;
+            if (ok6) { syncFullscreenButtons(); return null; }
+            if (!iframe) return false;
+            return attemptFullscreen(iframe, "mozRequestFullScreen");
+          }).then(function (ok7) {
+            if (ok7 === null) return null;
+            if (ok7) { syncFullscreenButtons(); return null; }
+            if (!iframe) return false;
+            return attemptFullscreen(iframe, "msRequestFullscreen");
+          }).then(function (ok8) {
+            if (ok8 === null) return;
+            if (ok8) { syncFullscreenButtons(); return; }
+            enterPseudoFullscreen(container);
+          }).catch(function () {
+            enterPseudoFullscreen(container);
+          });
+        }
         window.__requestContainerFullscreen = requestContainerFullscreen;
+        window.__enterPseudoFullscreen = enterPseudoFullscreen;
+        window.__exitPseudoFullscreen = exitPseudoFullscreen;
+        window.__syncFullscreenButtons = syncFullscreenButtons;
         window.__ensureFullscreenButtons = ensureFullscreenButtons;
         function mountBili(view) {
           if (!view || !view.querySelectorAll) return;
@@ -2780,6 +2999,8 @@
           }
         }
         function show(key) {
+          // 切換頁面時清走偽全屏狀態，避免舊頁嘅 fixed 層殘留
+          try { exitPseudoFullscreen(); } catch (e) {}
           var target = viewEl(key);
           if (!target) { key = "hub"; target = hubView; }
           var list = allViews();
@@ -2917,8 +3138,23 @@
           e.preventDefault();
           e.stopPropagation();
           var container = findPlayerContainer(btn);
-          if (container) requestContainerFullscreen(container);
+          if (container) requestContainerFullscreen(container, btn);
+          else {
+            // 搵唔到容器都唔可以靜默：直接對可見播放器用偽全屏
+            var anyWrap2 = document.querySelector(".bili-wrap:not(.yt-wrap)");
+            if (anyWrap2) enterPseudoFullscreen(anyWrap2);
+          }
         }, true);
+        // 原生全屏狀態同步：用系統手勢／Esc 退出時，掣文字自動還原
+        document.addEventListener("fullscreenchange", syncFullscreenButtons);
+        document.addEventListener("webkitfullscreenchange", syncFullscreenButtons);
+        document.addEventListener("mozfullscreenchange", syncFullscreenButtons);
+        document.addEventListener("MSFullscreenChange", syncFullscreenButtons);
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" || e.key === "Esc" || e.keyCode === 27) {
+            if (document.querySelector(".bili-wrap.pseudo-fullscreen")) exitPseudoFullscreen();
+          }
+        });
         window.addEventListener("popstate", function () { show(parseHash()); });
         window.addEventListener("hashchange", function () { show(parseHash()); });
         ensureFullscreenButtons(document);

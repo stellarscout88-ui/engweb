@@ -3223,7 +3223,7 @@
           var wm = h.match(/^#wow(\d{2})$/);
           if (wm) {
             var wn = parseInt(wm[1], 10);
-            if (wn >= 1 && wn <= 4) return "wow" + wm[1];
+            if (wn >= 1 && wn <= 32) return "wow" + wm[1];
           }
           if (h === "#didi") return "didi";
           var dm = h.match(/^#didi(\d{2})$/);

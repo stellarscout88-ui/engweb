@@ -3128,9 +3128,9 @@
           if (h === "#hub") return "hub";
           if (h === "#home") return "main";
           if (h === "#hd") return "hd";
-          var hdm = h.match(/^#hd([1245])e(\d{2})$/);
+          var hdm = h.match(/^#hd([12345])e(\d{2})$/);
           if (hdm) return "hd" + hdm[1] + "e" + hdm[2];
-          var hds = h.match(/^#hd([1245])$/);
+          var hds = h.match(/^#hd([12345])$/);
           if (hds) return "hd" + hds[1];
           if (h === "#wow") return "wow";
           var wm = h.match(/^#wow(\d{2})$/);
@@ -3208,8 +3208,8 @@
           if (nav === "hub") go("hub");
           else if (nav === "main") go("main");
           else if (nav === "hd") go("hd");
-          else if (/^hd[1245]$/.test(nav)) go(nav);
-          else if (/^hd[1245]e\d{2}$/.test(nav)) go(nav);
+          else if (/^hd[12345]$/.test(nav)) go(nav);
+          else if (/^hd[12345]e\d{2}$/.test(nav)) go(nav);
           else if (nav === "wow") go("wow");
           else if (/^wow\d{2}$/.test(nav)) go(nav);
           else if (nav === "didi") go("didi");

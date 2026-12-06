@@ -842,10 +842,10 @@
             <span class="badge">✅ 已推出</span>
             <span class="play">▶ 撳入去揀歌</span>
           </a>
-          <a class="resource-card live" href="#hd" data-nav="hd" aria-label="Hey Duggee 嗨！道奇，第一、二、四、五季共 33 集，B 站連結版，撳入去揀季度">
+          <a class="resource-card live" href="#hd" data-nav="hd" aria-label="Hey Duggee 嗨！道奇，第一、二、三、四、五季共 38 集，B 站連結版，撳入去揀季度">
             <span class="resource-emoji" aria-hidden="true">🐶</span>
             <span class="resource-name">Hey Duggee 嗨！道奇</span>
-            <span class="resource-desc">第一、二、四、五季共 33 集 · B 站連結版</span>
+            <span class="resource-desc">第一、二、三、四、五季共 38 集 · B 站連結版</span>
             <span class="badge">✅ 已推出</span>
             <span class="play">▶ 撳入去揀季度</span>
           </a>
@@ -908,7 +908,7 @@
       <header class="site-head">
         <div>
           <h1>Hey Duggee <span class="en">嗨！道奇</span></h1>
-          <p class="tagline">跟住 Duggee 同小隊員一齊攞徽章，開開心心學英文！<br />揀一季開始啦：第一、二、四、五季都係 B 站連結版。</p>
+          <p class="tagline">跟住 Duggee 同小隊員一齊攞徽章，開開心心學英文！<br />揀一季開始啦：第一、二、三、四、五季都係 B 站連結版。</p>
         </div>
       </header>
 
@@ -927,6 +927,14 @@
             <span class="season-name">第二季</span>
             <span class="season-en">Season 2</span>
             <span class="season-meta">全季 2 集 · B 站連結版</span>
+            <span class="badge">✅ 已推出</span>
+            <span class="play">▶ 撳入去揀集數</span>
+          </a>
+          <a class="season-card live" href="#hd3" data-nav="hd3" aria-label="第三季 Season 3，全季 5 集，已推出，撳入去揀集數">
+            <span class="season-num" aria-hidden="true">3</span>
+            <span class="season-name">第三季</span>
+            <span class="season-en">Season 3</span>
+            <span class="season-meta">全季 5 集 · B 站連結版</span>
             <span class="badge">✅ 已推出</span>
             <span class="play">▶ 撳入去揀集數</span>
           </a>
@@ -1276,10 +1284,11 @@
         "BV1yjsgzUEgv": ["115405569984977", "33237764573"],
         "BV1ysf8Y5E4y": ["113870806978800", "28011071704"]
       };
-      function biliUrl(bvid) {
-        var ac = BILI_AC[bvid];
-        if (!ac) return "https://player.bilibili.com/player.html?isOutside=true&bvid=" + bvid + "&p=1&danmaku=0";
-        return "https://player.bilibili.com/player.html?isOutside=true&aid=" + ac[0] + "&bvid=" + bvid + "&cid=" + ac[1] + "&p=1&danmaku=0";
+      function biliUrl(bvid, part) {
+        var p = part && part > 1 ? part : 1;
+        var ac = p > 1 ? (BILI_AC[bvid + "|" + p] || BILI_AC[bvid]) : BILI_AC[bvid];
+        if (!ac) return "https://player.bilibili.com/player.html?isOutside=true&bvid=" + bvid + "&p=" + p + "&danmaku=0";
+        return "https://player.bilibili.com/player.html?isOutside=true&aid=" + ac[0] + "&bvid=" + bvid + "&cid=" + ac[1] + "&p=" + p + "&danmaku=0";
       }
     </script>
 
@@ -1878,12 +1887,13 @@
     <script>
       /* ---------- Hey Duggee《嗨！道奇》B 站連結版 ----------
          片源逐集經 B 站公開 API 核實（英文原聲、單集約 7 分鐘）；
-         第 1 季 5 集（E03、E07、E26、E35、E46）、第 2 季 2 集（E48、E52）、第 4 季 17 集、第 5 季 9 集，卡片照真實集號排，缺號唔留位；
+         第 1 季 5 集（E03、E07、E26、E35、E46）、第 2 季 2 集（E48、E52）、第 3 季 5 集（E01、E03、E05、E09、E10；同一 BV 多分P，cid＋p 區分，2026-12-06 逐集試播核實英文原聲）、第 4 季 17 集、第 5 季 9 集，卡片照真實集號排，缺號唔留位；
          上一集／下一集按清單順序跳。嵌入配方同站內 Yakka／SSS 一致：
          官方 player.html 帶齊 isOutside＋aid＋bvid＋cid，唔加 referrerpolicy。 */
       (function () {
         var HD_AC = {
           "BV1q44y1T7db": ["979402587", "518720522"],
+          "BV1G24y1n71i": ["695127744", "1031236222"],
           "BV1r44y1T75R": ["979375042", "518720535"],
           "BV1Agtiz8Ez5": ["114985183218437", "31494507628"],
           "BV1MPp26iEY7": ["117438817506962", "42737010630"],
@@ -1918,6 +1928,13 @@
           "BV1joUJYjErW": ["113501590782508", "26817726829"]
         };
         for (var bvid in HD_AC) { if (Object.prototype.hasOwnProperty.call(HD_AC, bvid)) BILI_AC[bvid] = HD_AC[bvid]; }
+        var HD_PARTS = {
+          "BV1G24y1n71i|2": ["695127744", "1031239840"],
+          "BV1G24y1n71i|3": ["695127744", "1031239202"],
+          "BV1G24y1n71i|4": ["695127744", "1031246503"],
+          "BV1G24y1n71i|5": ["695127744", "1031240146"]
+        };
+        for (var k in HD_PARTS) { if (Object.prototype.hasOwnProperty.call(HD_PARTS, k)) BILI_AC[k] = HD_PARTS[k]; }
 
         var HD_SEASONS = [
           { s: 1, cn: "一", eps: [
@@ -1930,6 +1947,13 @@
           { s: 2, cn: "二", eps: [
             [48, "The Tour Guide Badge", "導遊徽章", "🧭", "BV1zWtBzbEV1"],
             [52, "The Glasses Badge", "眼鏡徽章", "👓", "BV1ZWtBztERw"]
+          ] },
+          { s: 3, cn: "三", eps: [
+            [1, "The Being Quiet Badge", "保持安靜徽章", "🤫", "BV1G24y1n71i", 1],
+            [3, "The Tooth Brushing Badge", "刷牙徽章", "🪥", "BV1G24y1n71i", 2],
+            [5, "The Get Indoors Badge", "入屋徽章", "🏠", "BV1G24y1n71i", 3],
+            [9, "The Tree Badge", "樹徽章", "🌳", "BV1G24y1n71i", 4],
+            [10, "The Cheese Badge", "芝士徽章", "🧀", "BV1G24y1n71i", 5]
           ] },
           { s: 4, cn: "四", eps: [
             [1, "Norrie's First Day", "諾里的第一天", "🐭", "BV1sP411Y7d3"],
@@ -2036,7 +2060,7 @@
               "</div>";
             document.body.appendChild(ev);
             var biliWrap = ev.querySelector(".bili-wrap");
-            var biliSrcH = biliUrl(ep[4]);
+            var biliSrcH = biliUrl(ep[4], ep[5]);
             biliWrap.setAttribute("data-bili-src", biliSrcH);
             biliWrap.innerHTML = '<iframe src="' + biliSrcH + '" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen webkitallowfullscreen mozallowfullscreen title="Hey Duggee ' + ep[1] + ' Bilibili 播放器"></iframe>';
           });

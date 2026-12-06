@@ -323,6 +323,11 @@
       @media (prefers-color-scheme: dark) {
         .card .emoji { background: #31527a; border-color: #6ea8d8; box-shadow: 0 3px 8px rgba(0, 0, 0, .35); }
       }
+      /* 封面圖卡（Hey Duggee／Wow／Didi 揀集頁）：卡頂加原片封面 2:1 橫幅，取代 emoji 磚；
+         .ep 集數標籤本身係絕對定位，會疊喺封面左上角；圖床係 B 站 hdslb。 */
+      .card .thumb { display: block; width: 100%; aspect-ratio: 2 / 1; overflow: hidden; flex: none; background: #dcecfb; }
+      .card .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
       /* 正方形卡內容適配：標題字級同行高收緊少少，兩行長歌名都唔會
          頂到下面嘅中文同徽章；一行的短標題就靠徽章貼底保持成卡齊整。 */
       .word {
@@ -1284,6 +1289,125 @@
         "BV1yjsgzUEgv": ["115405569984977", "33237764573"],
         "BV1ysf8Y5E4y": ["113870806978800", "28011071704"]
       };
+
+      /* 原片封面圖（B 站 hdslb 圖床）：單片用 data.pic；多分P用嗰一 P 嘅 first_frame，
+         key 格式同 BILI_AC 一樣："BV" 或 "BV|P"。冇封面回傳空字串，由卡片自己 fallback。 */
+      var BILI_COV = {
+        "BV11eKLe4EUm": "https://i2.hdslb.com/bfs/archive/ec3fb318ffd111842ddf8acacd831eb3d5264f75.jpg",
+        "BV11eKLe4Eji": "https://i1.hdslb.com/bfs/archive/94b182bdfbb9ded2c927137ba1f8c85214614e15.jpg",
+        "BV11vKLedEph": "https://i0.hdslb.com/bfs/archive/ae691628f8321c88ac89bcac36a61382bdc6acde.jpg",
+        "BV1291SzEE88": "https://i2.hdslb.com/bfs/archive/4cdf8cf5adcc8378b3015805115ddd166143f9af.jpg",
+        "BV1291SzEEW5": "https://i2.hdslb.com/bfs/archive/6368a5b5e2e4ca669039c5800c90bdabcc87837f.jpg",
+        "BV12vkazoE68": "https://i0.hdslb.com/bfs/archive/05f25c580c03beefe649cb716aa39199a80380f3.jpg",
+        "BV13v4y117rj": "https://i2.hdslb.com/bfs/archive/c44349190cc50f6be1d70ca15ce2d8417e8426ca.jpg",
+        "BV14GKjehEHA": "https://i0.hdslb.com/bfs/archive/318154200c1ca84dbc327500c36c8049ba121f27.jpg",
+        "BV14M411b7bv": "https://i1.hdslb.com/bfs/archive/499485a090e8b51f1b0f7798cdf520af577ffd75.jpg",
+        "BV14RyRzFE5k": "https://i1.hdslb.com/bfs/archive/b6df41d935a003c6756ee4f5e5b90e2a9a3bd988.jpg",
+        "BV14Z44zkEkt": "https://i2.hdslb.com/bfs/archive/d2f0796f2999dfba8d99ff4de0038f37ea9e0aa2.jpg",
+        "BV15q1SzcEDj": "https://i1.hdslb.com/bfs/archive/69317ed1303239f446294b8a9c07b36141cc8719.jpg",
+        "BV1684y1h7xd": "https://i2.hdslb.com/bfs/archive/7e0ae54f4cb34af9546bbe12598bde4c5faa60d9.jpg",
+        "BV17QUJYSEZb": "https://i1.hdslb.com/bfs/archive/69a51440468351a192e216f85f83e6afb7f6453d.jpg",
+        "BV1Agtiz8Ez5": "https://i0.hdslb.com/bfs/archive/d3c125f532d356cfc7334cf85baf8b4d157ab95c.jpg",
+        "BV1B24y1Y7df": "https://i0.hdslb.com/bfs/archive/f6cccb109a8d62c272a8825f1fb0c4225b718bba.jpg",
+        "BV1BtynzSEvo": "https://i2.hdslb.com/bfs/archive/ccd45b7b459115e2d27db78b8d3bb5e8a9c698c3.jpg",
+        "BV1CCkazHEJX": "https://i0.hdslb.com/bfs/archive/1fa3d2e7fc7842e59cc057c91f424a7088b0b402.jpg",
+        "BV1CNyWzAEpy": "https://i1.hdslb.com/bfs/archive/04cdb067607f00c59727239d5569a3607dd2b173.jpg",
+        "BV1E3kaz5E6E": "https://i2.hdslb.com/bfs/archive/9800d9582bf71e6d529bdf85d99786588045d5d9.jpg",
+        "BV1EQUJYSEC4": "https://i2.hdslb.com/bfs/archive/80c7735a12d300c4acd3a36507e553b2b2a4d9ed.jpg",
+        "BV1EQUJYSEmG": "https://i2.hdslb.com/bfs/archive/68b50eef7666b9b75b5a7920205ba86043148c79.jpg",
+        "BV1EQUJYSEn3": "https://i1.hdslb.com/bfs/archive/88dc59152fe7b767f25da8a6c7976d86a6b08c96.jpg",
+        "BV1FEyzzzErF": "https://i0.hdslb.com/bfs/archive/71d5a462b9fa1d531973b619bbf08563a80da3b6.jpg",
+        "BV1FnyzzMEFC": "https://i1.hdslb.com/bfs/archive/5336bffcf7a27edd21f5f1d18a55a043d6c3c6f7.jpg",
+        "BV1G24y1n71i": "https://i2.hdslb.com/bfs/archive/0ab7cd6ba2796864fae20b1e20c97f789bb2aac3.png",
+        "BV1G24y1n71i|1": "https://i2.hdslb.com/bfs/storyff/n2302281518f111zd49fce2ntnk2cs12_firsti.jpg",
+        "BV1G24y1n71i|2": "https://i0.hdslb.com/bfs/storyff/n230228062h7jey1i3w7751ktvqgtrq9_firsti.jpg",
+        "BV1G24y1n71i|3": "https://i2.hdslb.com/bfs/storyff/n230228071oi7n88tfgwyj2ndpomuuxb_firsti.jpg",
+        "BV1G24y1n71i|4": "https://i0.hdslb.com/bfs/storyff/n2302280623uzxn70l66fq2i18wgbd8m_firsti.jpg",
+        "BV1G24y1n71i|5": "https://i0.hdslb.com/bfs/storyff/n230228049r5sk4wb9vsrdnhr1ytr8ab_firsti.jpg",
+        "BV1GRp16kEJV": "https://i2.hdslb.com/bfs/archive/8498709956d0df034904e70d5355fcc34ce4bd4f.jpg",
+        "BV1GW421A7Gj": "https://i0.hdslb.com/bfs/archive/449831ac940e8eeed5cf7b08d25ddaa83642565c.jpg",
+        "BV1JEyzzzE26": "https://i1.hdslb.com/bfs/archive/1a7fd7c4031beabcc7895635b6a1e117859d1cfd.jpg",
+        "BV1M8411A7YS": "https://i2.hdslb.com/bfs/archive/fd48bdf6651f5273f64badd5efa3d5fb58430b0a.jpg",
+        "BV1MPp26iEY7": "https://i1.hdslb.com/bfs/archive/89ea0aa276f20d7e34af74e1bb4e16d05c20029d.jpg",
+        "BV1MZ44zkEML": "https://i2.hdslb.com/bfs/archive/087a7155e91331db89a7f04059ad609a25bdb8f7.jpg",
+        "BV1N3411Z7Ny": "https://i2.hdslb.com/bfs/archive/ee06bd46ad07828ff16d4e0794b662512b060d0c.jpg",
+        "BV1NA4tzuEGz": "https://i2.hdslb.com/bfs/archive/adc85b558ecef1c0d399f0f34107634f69e5ed6b.jpg",
+        "BV1Pw4m1Z7ww": "https://i2.hdslb.com/bfs/archive/548695cd88f47ceedd1fdd56ee32bd129fdefd0e.jpg",
+        "BV1QZ421h7ez": "https://i0.hdslb.com/bfs/archive/8c5f2682f9b93eb0b6d7f5b7ca6fe5e8dc2d428d.jpg",
+        "BV1RR4y1Y7oA": "https://i1.hdslb.com/bfs/archive/8a5c41d2e70c759cd5cbef6a578432443dda39d5.jpg",
+        "BV1TC48zSE2A": "https://i0.hdslb.com/bfs/archive/9360793d73188d36e55712673cd1fbb1a774655f.jpg",
+        "BV1TC48zSEEk": "https://i0.hdslb.com/bfs/archive/f97f8b8ca3124ac18b85d63b540c24d98010cf06.jpg",
+        "BV1TZ44zkEX2": "https://i1.hdslb.com/bfs/archive/f8942a4b74cf338c878a7e2dd0f632d7b515dba7.jpg",
+        "BV1WCkazHEse": "https://i1.hdslb.com/bfs/archive/76c149e7793b71d3f0b0bda9e58ed523a7c22fe6.jpg",
+        "BV1ZHyzziEfM": "https://i0.hdslb.com/bfs/archive/b50495aa6083199910220755989d1941fe48f463.jpg",
+        "BV1ZWtBztERw": "https://i1.hdslb.com/bfs/archive/3e135af6e35df875d74fb22b77a29d98090744c5.jpg",
+        "BV1aAKjeqEnp": "https://i0.hdslb.com/bfs/archive/d06346856be2b594e4de0195a87d77c1a6f02e91.jpg",
+        "BV1b8411N7vL": "https://i0.hdslb.com/bfs/archive/32c43de9bd4b82bc3e9153e7ddb407144c4bcb72.jpg",
+        "BV1bSyRzYEn2": "https://i0.hdslb.com/bfs/archive/4cfa7ecd5e14380e0725ffce97628f52fa089a79.jpg",
+        "BV1ep4y1E7og": "https://i0.hdslb.com/bfs/archive/ccbbb8fa7dd8632ada59cda62b032349f67e721f.jpg",
+        "BV1eqynzCEjH": "https://i0.hdslb.com/bfs/archive/a7562e2e815c404dc5b94ec7fad756012c687f92.jpg",
+        "BV1eqynzCEo3": "https://i1.hdslb.com/bfs/archive/e507dbf330b71c1ba957c252897aa7eaf16310da.jpg",
+        "BV1htydzqEat": "https://i2.hdslb.com/bfs/archive/286fe71f162feb6e917d990963c8477b1a3c9d2c.jpg",
+        "BV1ioUJYjEJs": "https://i2.hdslb.com/bfs/archive/7eeda166647d4227c21c5cb90d88a733cf554605.jpg",
+        "BV1j4yzzPE7s": "https://i1.hdslb.com/bfs/archive/d057a7d2be02bca7e33f84f91022ef8e133ae200.jpg",
+        "BV1joUJYjE1k": "https://i0.hdslb.com/bfs/archive/bd7830bb3e5dd1533f728097cf346c00b4b05419.jpg",
+        "BV1joUJYjE6S": "https://i0.hdslb.com/bfs/archive/2c8777b99b161b7fb48762743e4c4e32fd67596e.jpg",
+        "BV1joUJYjErW": "https://i0.hdslb.com/bfs/archive/f486722aec8e182cafbd210729035468e3008c88.jpg",
+        "BV1jt421a7Qb": "https://i0.hdslb.com/bfs/archive/89f42951df90348aa0462e149873fff8920d8d9c.png",
+        "BV1jt421a7Qb|1": "https://i0.hdslb.com/bfs/storyff/n240212sa2ancxc571zkg12ntb88407x_firsti.jpg",
+        "BV1jt421a7Qb|2": "https://i2.hdslb.com/bfs/storyff/n240212sa2q910x3pr0bg22apt7k1u25_firsti.jpg",
+        "BV1jt421a7Qb|3": "https://i2.hdslb.com/bfs/storyff/n240212sa2xxou4iglp6xl2h1gvwjhl4_firsti.jpg",
+        "BV1jt421a7Qb|4": "https://i0.hdslb.com/bfs/storyff/n240212sa10m8s7aun6z92fe5r9bx35j_firsti.jpg",
+        "BV1jt421a7Qb|5": "https://i1.hdslb.com/bfs/storyff/n240212saudb2wzlpngkn1a6elz8z103_firsti.jpg",
+        "BV1jt421a7Qb|6": "https://i2.hdslb.com/bfs/storyff/n240212sal8oepgopf8x82qf7369b9nl_firsti.jpg",
+        "BV1jt421a7Qb|7": "https://i2.hdslb.com/bfs/storyff/n240212sa2bh97pmy3n55124iv66y0oz_firsti.jpg",
+        "BV1kZ421t7X1": "https://i2.hdslb.com/bfs/archive/cdd708ac9fcf7e2f1898ad35afc4cd7cfbb21d59.jpg",
+        "BV1mC48zUEKa": "https://i1.hdslb.com/bfs/archive/253d1e41575fbda40e056208110f6a6b370c9046.jpg",
+        "BV1mC48zUELb": "https://i2.hdslb.com/bfs/archive/528795dc25e52b65e6e0230f128e001572a49de1.jpg",
+        "BV1mC48zUEnw": "https://i2.hdslb.com/bfs/archive/08cf5d6e66fd5bcf72b88808c68cc4c3cc27a641.jpg",
+        "BV1mQ1SzSEwW": "https://i0.hdslb.com/bfs/archive/2ed36b4298297c4bf131948856cf88da22f74cbe.jpg",
+        "BV1n8411N7hn": "https://i1.hdslb.com/bfs/archive/b14eae0d87b1483ead7be2da99989bcbe81853e7.jpg",
+        "BV1o4yzzAEnq": "https://i2.hdslb.com/bfs/archive/7635d1cb1b82170e981c18d47b61f9ebd8ac0d2d.jpg",
+        "BV1ooUJYjEj5": "https://i2.hdslb.com/bfs/archive/74c17d3f5dd26bb64a0d7b9cae7fc64eb1b1b5ed.jpg",
+        "BV1pCkazHEQb": "https://i2.hdslb.com/bfs/archive/d37c13375e61d39a49be2941a6bb8d9bf7158a74.jpg",
+        "BV1pNyWzAEbH": "https://i2.hdslb.com/bfs/archive/06f6dc4a0e620a471f7df2f989c27ceab3a2ab4a.jpg",
+        "BV1q44y1T7db": "https://i1.hdslb.com/bfs/archive/0eaf619f520287bee6cb6064fda8df9e8ca98e5f.jpg",
+        "BV1r44y1T75R": "https://i2.hdslb.com/bfs/archive/75a2fa5442c4f6107fdf8b05e78c71f94aa69991.jpg",
+        "BV1sG4y1C7UF": "https://i0.hdslb.com/bfs/archive/6ea7840c763f3cc4edc28fb6b79693ed9b43055a.jpg",
+        "BV1sP411Y7d3": "https://i1.hdslb.com/bfs/archive/23c57a95fa14a42d64847f00420e9af529d39c19.jpg",
+        "BV1soyRzZE95": "https://i2.hdslb.com/bfs/archive/95edda900b858fc28ba173888307ec9a7fbc6ca9.jpg",
+        "BV1tD4y1H7ia": "https://i0.hdslb.com/bfs/archive/662d17700638b792592178078ba9ccf9b6c37126.jpg",
+        "BV1tQyRzwEkC": "https://i1.hdslb.com/bfs/archive/197d317ced0acbe31d9c22fce00aeb6ff55ec1c2.jpg",
+        "BV1tZ44zkE7X": "https://i2.hdslb.com/bfs/archive/596543e7495b153fdbaa257e0140d3a7ae508a41.jpg",
+        "BV1ue4y1F7Eu": "https://i2.hdslb.com/bfs/archive/197f8dc0f4d7ea784664391f860a89f24888b55d.jpg",
+        "BV1v14y1T73i": "https://i1.hdslb.com/bfs/archive/e3eeb14afb6dd9b8107c30444743f54bbfdcba6c.jpg",
+        "BV1v8411N7Uc": "https://i0.hdslb.com/bfs/archive/a00868198bdd9edf44f0c06441889b049065fc2d.jpg",
+        "BV1wLyzzrEgR": "https://i2.hdslb.com/bfs/archive/78c3fbd741750d9adac8845e746320024bcb1183.jpg",
+        "BV1wrPxe1ECn": "https://i1.hdslb.com/bfs/archive/09c18dbeb6b738cc0a2fe54570d2b130813954aa.jpg",
+        "BV1wrPxe1ECn|12": "https://i0.hdslb.com/bfs/storyff/n250224sa35m3fwlr8p8j5kfijk5wb3n_firsti.jpg",
+        "BV1wrPxe1ECn|13": "https://i0.hdslb.com/bfs/storyff/n250224sa37wrv3kmusewi1ctezvebh2_firsti.jpg",
+        "BV1wrPxe1ECn|15": "https://i0.hdslb.com/bfs/storyff/n250224sa1pylb92v0pjml1ulgb3fnzv_firsti.jpg",
+        "BV1wrPxe1ECn|17": "https://i2.hdslb.com/bfs/storyff/n250224sad50wbkgsp1nq3uj83hmoef5_firsti.jpg",
+        "BV1wrPxe1ECn|18": "https://i1.hdslb.com/bfs/storyff/n250224sa3a37etcsocx451v2u5lfpcq_firsti.jpg",
+        "BV1wrPxe1ECn|21": "https://i2.hdslb.com/bfs/storyff/n250224sa1k5bf04b0a5891wmye0eelm_firsti.jpg",
+        "BV1wrPxe1ECn|24": "https://i2.hdslb.com/bfs/storyff/n250224sa3tfzxnx8mrht63v0m1kvnaw_firsti.jpg",
+        "BV1wrPxe1ECn|26": "https://i2.hdslb.com/bfs/storyff/n250224sa194gpwm845p6421wucxn19h_firsti.jpg",
+        "BV1wrPxe1ECn|28": "https://i1.hdslb.com/bfs/storyff/n250224sa18cdyejvds9hs3os4z5q8x9_firsti.jpg",
+        "BV1wrPxe1ECn|3": "https://i2.hdslb.com/bfs/storyff/n250224sa2auj99vv44pgawufds4do6x_firsti.jpg",
+        "BV1wrPxe1ECn|4": "https://i0.hdslb.com/bfs/storyff/n250224sa276q1sngb7j343ma717dk12_firsti.jpg",
+        "BV1wrPxe1ECn|9": "https://i1.hdslb.com/bfs/storyff/n250224sa1xkqhpxm1byrf3ieo0kvypn_firsti.jpg",
+        "BV1y14y1C7ky": "https://i1.hdslb.com/bfs/archive/bc52103bd3d5dfe93dd7c47ced64bacbede7649f.jpg",
+        "BV1z3kazVE8f": "https://i1.hdslb.com/bfs/archive/6c24118720dfa302478d45ea54e0e040e33c7ea2.jpg",
+        "BV1z3kazVEG2": "https://i0.hdslb.com/bfs/archive/81ab7876b7ab79775b1264ec3ccd5b7b1cad0eaa.jpg",
+        "BV1zWtBzbEV1": "https://i2.hdslb.com/bfs/archive/b81f548885cfeb3c8d02a917dce2f4aab2d54a01.jpg"
+      };
+      function biliCov(bvid, part) {
+        var u = null;
+        if (part && part > 1) u = BILI_COV[bvid + "|" + part];
+        if (!u) u = BILI_COV[bvid];
+        if (!u) return "";
+        return '<span class="thumb"><img src="' + u + '" alt="" loading="lazy" referrerpolicy="no-referrer"></span>';
+      }
       function biliUrl(bvid, part) {
         var p = part && part > 1 ? part : 1;
         var ac = p > 1 ? (BILI_AC[bvid + "|" + p] || BILI_AC[bvid]) : BILI_AC[bvid];
@@ -2013,13 +2137,12 @@
             var n = ep[0];
             cards +=
               '<a class="card live" href="#' + hdKey(season.s, n) + '" data-nav="' + hdKey(season.s, n) + '" aria-label="第 ' + n + ' 集 ' + ep[1] + " " + ep[2] + '，已推出，撳入去睇片">' +
+                biliCov(ep[4], ep[5]) +
                 '<span class="card-body">' +
                   '<span class="ep">第 ' + n + ' 集</span>' +
-                  '<span class="emoji" aria-hidden="true">' + ep[3] + "</span>" +
                   '<span class="word">' + ep[1] + "</span>" +
                   '<span class="zh">' + ep[2] + "</span>" +
-                  '<span class="badge">✅ 已推出</span>' +
-                  '<span class="play">▶ 撳入去睇片</span>' +
+                  '<span class="badge">▶ 撳入去睇片</span>' +
                 "</span>" +
               "</a>";
           });
@@ -2210,13 +2333,13 @@
         WOW_EPS.forEach(function (ep) {
           wowCards +=
             '<a class="card live" href="#' + wowKey(ep[0]) + '" data-nav="' + wowKey(ep[0]) + '" aria-label="第 ' + ep[0] + " 集 " + ep[1] + " " + ep[2] + '，已推出，撳入去睇片">' +
+              biliCov(ep[5]) +
               '<span class="card-body">' +
                 '<span class="ep">第 ' + ep[0] + ' 集</span>' +
-                '<span class="emoji" aria-hidden="true">' + ep[3] + "</span>" +
+                (BILI_COV[ep[5]] ? "" : '<span class="emoji" aria-hidden="true">' + ep[3] + "</span>") +
                 '<span class="word">' + ep[1] + "</span>" +
                 '<span class="zh">' + ep[2] + "</span>" +
-                '<span class="badge">✅ 已推出</span>' +
-                '<span class="play">▶ 撳入去睇片</span>' +
+                '<span class="badge">▶ 撳入去睇片</span>' +
               "</span>" +
             "</a>";
         });
@@ -2297,13 +2420,12 @@
         DIDI_EPS.forEach(function (ep) {
           didiCards +=
             '<a class="card live" href="#' + didiKey(ep[0]) + '" data-nav="' + didiKey(ep[0]) + '" aria-label="Didi\'s Day 第 ' + ep[0] + ' 集，已推出，撳入去睇片">' +
+              biliCov(ep[1], ep[3]) +
               '<span class="card-body">' +
                 '<span class="ep">第 ' + ep[0] + ' 集</span>' +
-                '<span class="emoji" aria-hidden="true">🐶</span>' +
                 '<span class="word">第 ' + ep[0] + ' 集</span>' +
                 '<span class="zh">Didi\'s Day</span>' +
-                '<span class="badge">✅ 已推出</span>' +
-                '<span class="play">▶ 撳入去睇片</span>' +
+                '<span class="badge">▶ 撳入去睇片</span>' +
               "</span>" +
             "</a>";
         });
